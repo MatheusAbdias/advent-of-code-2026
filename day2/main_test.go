@@ -22,3 +22,23 @@ func TestSolvePartOne(t *testing.T) {
 		})
 	}
 }
+
+func TestSolvePartTwo(t *testing.T) {
+	testCases := []struct {
+		input    []string
+		expected int
+	}{
+		{input: []string{"v", "r", "v", "b", "v", "g"}, expected: 33},
+		{input: []string{"g", "r", "o", "o", "v", "y", "y", "o", "y", "o"}, expected: 55},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.input[0], func(t *testing.T) {
+			s := solvePartTwo(tc.input)
+
+			if s != tc.expected {
+				t.Errorf("Expected %d, but got %d", tc.expected, s)
+			}
+		})
+	}
+}

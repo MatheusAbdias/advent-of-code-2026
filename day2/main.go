@@ -4,7 +4,9 @@ import (
 	"bufio"
 	"fmt"
 	"io"
+	"math"
 	"os"
+	"slices"
 	"strings"
 )
 
@@ -60,11 +62,67 @@ func solvePartOne(input []string) int {
 	return totalDistance
 }
 
+func calcDistance(currentWaypoint, newWaypoint string) int {
+	waypoint := []string{"r", "o", "y", "g", "b", "v"}
+	size := len(waypoint)
+	start := slices.Index(waypoint, currentWaypoint)
+	dist := 0
+
+	for currentWaypoint != newWaypoint || dist == 0 {
+		dist++
+		currentWaypoint = waypoint[(start+dist)%size]
+	}
+
+	return dist
+}
+
+func calcFurthestWaypoint(currentWaypoint string, availableWaypoints []string) (string, int) {
+	maxDistance := math.MinInt
+	var furthestWaypoint string
+
+	for _, waypoint := range availableWaypoints {
+		dist := calcDistance(currentWaypoint, waypoint)
+		if dist > maxDistance {
+			maxDistance = dist
+			furthestWaypoint = waypoint
+		}
+	}
+
+	return furthestWaypoint, maxDistance
+}
+
+func solvePartTwo(input []string) int {
+	waypointCount := map[string]int{}
+	totalDistance := 0
+	currentWaypoint := "r"
+
+	for _, waypoint := range input {
+		waypointCount[waypoint]++
+	}
+
+	for len(waypointCount) != 0 {
+		availableWaypoints := make([]string, 0, len(waypointCount))
+		for waypoint := range waypointCount {
+			availableWaypoints = append(availableWaypoints, waypoint)
+		}
+
+		furthestWaypoint, distance := calcFurthestWaypoint(currentWaypoint, availableWaypoints)
+		totalDistance += distance
+		currentWaypoint = furthestWaypoint
+		waypointCount[furthestWaypoint]--
+		if waypointCount[furthestWaypoint] == 0 {
+			delete(waypointCount, furthestWaypoint)
+		}
+	}
+
+	return totalDistance
+}
+
 func main() {
 	input, err := readfile("./day2/input.txt")
 	if err != nil {
 		panic(err)
 	}
 
-	fmt.Println(solvePartOne(input))
+	fmt.Println(solvePartTwo(input))
 }
